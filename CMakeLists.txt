@@ -57,6 +57,8 @@ set(sources
   MOLLERGEMSpectrometerTracker.cxx
   MPDModule.cxx
   MOLLERGenericDetector.cxx MOLLERElement.cxx MOLLERData.cxx MOLLERManager.cxx
+  MOLLERBPM.cxx MOLLERRaster.cxx
+  SimADC.cxx SimDataDecoder.cxx MOLLERDig.cxx SimEvent.cxx SimFile.cxx MOLLERSimDecoder.cxx
   )
 
 # Headers.
@@ -118,7 +120,7 @@ endif()
 ## I'll just copy it here too...
 set(MOLLER_LINKFLAGS "")
 if(UNIX) ## Can be anything from Linux to Mac OS X
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -fPIC")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -fPIC -DWITH_DEBUG")
   if(APPLE)
     set(MACVERS ON)
     list(APPEND MOLLEREXTRADEF_LIST MACVERS)
