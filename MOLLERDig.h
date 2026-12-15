@@ -11,6 +11,9 @@
 #include <TROOT.h>
 #include <TChain.h>
 #include <TFile.h>
+#include <TString.h>
+
+#include <iostream>
 
 // Header file for the classes stored in the TTree if any.
 #include "vector"
@@ -105,17 +108,49 @@ void MOLLERDig::Init(TTree *tree)
    moller_gem_strip = 0;
    moller_gem_adc = 0;
    moller_gem_samp = 0;
+   b_moller_gem_nstrips = 0;
+   b_moller_gem_module = 0;
+   b_moller_gem_strip = 0;
+   b_moller_gem_adc = 0;
+   b_moller_gem_samp = 0;
+   fCurrent = -1;
    // Set branch addresses and branch pointers
+   fChain = 0;
    if (!tree) return;
+   const TString prefix = tree->GetBranch("moller.gem.nstrips")
+      ? "moller.gem." : "moller.";
+   const char* suffixes[] = { "nstrips", "module", "strip", "adc", "samp" };
+   for (const char* suffix : suffixes) {
+      const TString branch = prefix + suffix;
+      if (!tree->GetBranch(branch)) {
+         std::cerr << "MOLLERDig: required branch " << branch
+                   << " is missing from tree " << tree->GetName() << std::endl;
+         return;
+      }
+   }
+
    fChain = tree;
    fCurrent = -1;
    fChain->SetMakeClass(1);
 
-   fChain->SetBranchAddress("moller.gem.nstrips", &moller_gem_nstrips, &b_moller_gem_nstrips);
-   fChain->SetBranchAddress("moller.gem.module", &moller_gem_module, &b_moller_gem_module);
-   fChain->SetBranchAddress("moller.gem.strip", &moller_gem_strip, &b_moller_gem_strip);
-   fChain->SetBranchAddress("moller.gem.adc", &moller_gem_adc, &b_moller_gem_adc);
-   fChain->SetBranchAddress("moller.gem.samp", &moller_gem_samp, &b_moller_gem_samp);
+   const bool branchesBound =
+      fChain->SetBranchAddress((prefix + "nstrips").Data(),
+                               &moller_gem_nstrips, &b_moller_gem_nstrips) >= 0 &&
+      fChain->SetBranchAddress((prefix + "module").Data(),
+                               &moller_gem_module, &b_moller_gem_module) >= 0 &&
+      fChain->SetBranchAddress((prefix + "strip").Data(),
+                               &moller_gem_strip, &b_moller_gem_strip) >= 0 &&
+      fChain->SetBranchAddress((prefix + "adc").Data(),
+                               &moller_gem_adc, &b_moller_gem_adc) >= 0 &&
+      fChain->SetBranchAddress((prefix + "samp").Data(),
+                               &moller_gem_samp, &b_moller_gem_samp) >= 0;
+   if (!branchesBound) {
+      std::cerr << "MOLLERDig: failed to bind required branches in tree "
+                << tree->GetName() << std::endl;
+      fChain->ResetBranchAddresses();
+      fChain = 0;
+      return;
+   }
    Notify();
 }
 

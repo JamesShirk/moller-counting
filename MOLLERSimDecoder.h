@@ -19,6 +19,7 @@
 
 class THaDetMap;
 class SimSADCEncoder; // For decoding simulation GEMs
+class SimMPDEncoder;
 //class TDetInfo;
 
 //-----------------------------------------------------------------------------
@@ -65,12 +66,13 @@ class MOLLERSimDecoder : public Podd::SimDecoder {
     uint crate;
     uint slot;
     uint apvnum;
+    uint invert;
     //uint chan_lo;
     //uint chan_hi;
     //uint axis;
-  gemstripinfo(int cr = 0, int sl = 0, int apv = 0) :
+  gemstripinfo(int cr = 0, int sl = 0, int apv = 0, int inv = 0) :
 	       //, int ch_lo = 0, int ch_hi = 0, int ax) : 
-    crate(cr), slot(sl), apvnum(apv)
+    crate(cr), slot(sl), apvnum(apv), invert(inv)
       //, chan_lo(ch_lo), chan_hi(ch_hi), axis(ax)
     {}
     virtual ~gemstripinfo(){};
@@ -116,7 +118,7 @@ protected:
   void CheckForEnabledDetectors();
   //void CheckForDetector(const char *detname, short id);
 
-  SimSADCEncoder *fDecoderMPD;//FIXME: a bit of a kludge... 
+  SimMPDEncoder *fDecoderMPD;
   
   bool fCheckedForEnabledDetectors;
   std::vector<std::string> fDetectors;

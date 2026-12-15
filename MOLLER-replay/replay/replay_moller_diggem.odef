@@ -1,0 +1,18 @@
+#tree variables: 
+block moller.diggem.track.*
+block moller.diggem.hit.*
+block moller.diggem.m0.*
+block moller.diggem.*
+variable moller.diggem.nlayershit
+variable moller.diggem.nlayershitu
+variable moller.diggem.nlayershitv
+variable moller.diggem.nlayershituv
+variable moller.diggem.nstripsu_layer
+variable moller.diggem.nstripsv_layer
+variable moller.diggem.nclustu_layer
+variable moller.diggem.nclustv_layer
+variable moller.diggem.n2Dhit_layer
+
+#Cuts: 
+cut singletrack moller.diggem.track.ntrack==1
+#cut anytrack moller.diggem.track.ntrack>0

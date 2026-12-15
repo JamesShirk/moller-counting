@@ -36,11 +36,13 @@
 #include "TObject.h"
 
 #include <cstdlib>
+#include <algorithm>
+#include <array>
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <tuple>
 #include <utility>
-#include <stdexcept>
 
 using namespace std;
 using namespace Podd;
@@ -49,6 +51,58 @@ class THaAnalysisObject;
 
 ClassImp(MOLLERSimDecoder) // Implements MOLLERSimDecoder
 
+namespace {
+
+constexpr Int_t kAPVChannelCount = 128;
+constexpr Int_t kFloatingAPVChannels = 7;
+constexpr Int_t kPhysicalStripsPerAPV = 121;
+constexpr Int_t kSamplesPerStrip = 6;
+
+const std::array<std::array<Int_t, kPhysicalStripsPerAPV>, 2>&
+MollerRawChannelMap()
+{
+  static const std::array<std::array<Int_t, kPhysicalStripsPerAPV>, 2>
+    channels = [] {
+    std::array<std::array<Int_t, kPhysicalStripsPerAPV>, 2> result;
+    for (auto& mapping : result)
+      mapping.fill(-1);
+
+    for (Int_t channel = kFloatingAPVChannels;
+         channel < kAPVChannelCount; ++channel) {
+      const Int_t strip1 =
+        32 * (channel % 4) + 8 * (channel / 4) - 31 * (channel / 16);
+      const Int_t mappedStrip =
+        strip1 + 1 + strip1 % 4 - 5 * ((strip1 / 4) % 2);
+
+      Int_t skipped = 0;
+      for (Int_t skipChannel = 0; skipChannel < kFloatingAPVChannels;
+           ++skipChannel) {
+        const Int_t skipStrip1 =
+          32 * (skipChannel % 4) + 8 * (skipChannel / 4) -
+          31 * (skipChannel / 16);
+        const Int_t skipStrip =
+          skipStrip1 + 1 + skipStrip1 % 4 - 5 * ((skipStrip1 / 4) % 2);
+        if (mappedStrip > skipStrip)
+          ++skipped;
+      }
+
+      const Int_t normalStrip = mappedStrip - skipped;
+      result[0][normalStrip] = channel;
+      result[1][120 - normalStrip] = channel;
+    }
+    return result;
+  }();
+  return channels;
+}
+
+Int_t MollerRawChannelForStrip(Int_t strip, Int_t invert)
+{
+  if (strip < 0 || strip >= 121 || invert < 0 || invert > 1)
+    return -1;
+  return MollerRawChannelMap()[invert][strip];
+}
+
+} // namespace
 
 //static const Int_t kPrimaryType = 1, kPrimarySource = 0;
 // Projection types must match the definitions in SBS-offline
@@ -74,7 +128,7 @@ MOLLERSimDecoder::MOLLERSimDecoder()// : fCheckedForEnabledDetectors(false), fTr
   // Get MPD encoder for GEMs
   // FIXME: a bit of a kludge... 
   // we shouldn't have to do that to initialize all encoders... shall we?
-  fDecoderMPD = dynamic_cast<SimSADCEncoder*>
+  fDecoderMPD = dynamic_cast<SimMPDEncoder*>
     (SimDataDecoder::GetEncoderByName("mpd"));
   
   fIsInit = false;
@@ -246,7 +300,9 @@ Int_t MOLLERSimDecoder::DoLoadEvent(const Int_t* evbuffer )
   for(size_t d = 0; d<fDetectors.size(); d++){
     if(fDebug>2)cout << fDetectors[d] << endl;
     //DigSim::UHitData_t* HitData_Det = simEvent->HitDataDet.at(fDetectors[d]);
-    LoadDetector(detmaps[d], fDetectors[d], simEvent);
+    ret = LoadDetector(detmaps[d], fDetectors[d], simEvent);
+    if (ret != HED_OK)
+      return ret;
   }
   
   // Now call LoadSlot for the different detectors
@@ -286,85 +342,123 @@ Int_t MOLLERSimDecoder::LoadDetector( std::map<Decoder::THaSlotData*,
 				   const SimEvent* simev)
 {
   if(fDebug>1)std::cout << "MOLLERSimDecoder::LoadDectector(" << detname << ")" << std::endl;
-  //int detid = detinfo.DetUniqueId();
-  Int_t crate, slot;
-  //unsigned int nwords = 0;
-  unsigned short chan = 0;//, data_type = 0, chan_mult = 0;
-  int lchan;
-  int mod, apvnum;
-  //SimEncoder::mpd_data tmp_mpd;
-  //UInt_t* mpd_hdr = new UInt_t[2];
-  std::vector<UInt_t> strips;
-  std::vector<UInt_t> samps;
-  std::vector<UInt_t> times;
+  const auto detectorMap = fInvGEMDetMap.find(detname);
+  if (detectorMap == fInvGEMDetMap.end())
+    return HED_OK;
 
-  bool loadevt = false;
-  //int cur_apv = -1;
-  
-  Decoder::THaSlotData *sldat = 0;
-  //This should be *general* and work for *every* subsystem
-  // Loop over all raw data in this event
-  //UInt_t j = 0;
-  //FIXME: we don't want that, I just set it up this way for the sake of going forward
-  //Simple fix (might not be ideal): do "if(detname=="xyz")"
-  //cout << detname.c_str() << endl;
-  int row, col;
-  
-  if(strcmp(detname.c_str(), "moller")==0){
-    //cout << fPx << " " << fPy << " " << fPz << "   " << fVz << endl;
-    samps.clear();  
-    strips.clear();  
-    //cout << " ouh " << detname.c_str() << " " << simev->Tmol->moller_gem_nstrips << endl;
-    assert(simev->Tmol->b_moller_gem_nstrips);
-    for(int j = 0; j<simev->Tmol->moller_gem_nstrips; j++){
-      loadevt = false;
-      mod = simev->Tmol->moller_gem_module->at(j);
-      lchan = simev->Tmol->moller_gem_strip->at(j);
-      apvnum = APVnum(detname, mod, lchan, crate, slot, chan);
-      
-      if(simev->Tmol->moller_gem_samp->at(j)>=0){
-	strips.push_back(chan);
-	samps.push_back(simev->Tmol->moller_gem_adc->at(j));
-      }
-      
-      if(fDebug>3)
-	cout << " mod " << mod << " lchan " << lchan << " crate " << crate << " slot " << slot << " apvnum " << apvnum << " chan " << chan << " samp " << simev->Tmol->moller_gem_samp->at(j)  << " adc " << simev->Tmol->moller_gem_adc->at(j) << endl;
-      //if(mod>=26 && simev->Tmol->moller_gem_samp->at(j)==5)cout << mod << " " << lchan << " " << apvnum << endl;
-      
-      if(j==simev->Tmol->moller_gem_nstrips-1){
-	loadevt = true;
-      }else if(mod!=simev->Tmol->moller_gem_module->at(j+1) ||
-	       //fabs(lchan-simev->Tmol->moller_gem_strip->at(j+1))>=128
-	       floor(simev->Tmol->moller_gem_strip->at(j+1)/128)!=floor(lchan/128)
-	       ){
-	loadevt = true;
-      }
-	
-      if(loadevt){
-	if( crate >= 0 || slot >=  0 ) {
-	  sldat = crateslot[idx(crate,slot)].get();
-	}
-	std::vector<UInt_t> *myev = &(map[sldat]);
-	
-	if(!samps.empty()){
-	  //myev->push_back(SimDataDecoder::EncodeHeader(5, apvnum, samps.size()));
-	  //I think I'm onto something here, but I also need to transmit strip num 
-	  myev->push_back(SimDataDecoder::EncodeHeader(9, apvnum, samps.size()));
-	  for(int k = 0; k<(int)samps.size(); k++){
-	    // cout << " " << samps[k];
-	    myev->push_back(strips[k]*8192+samps[k]);//strips[k]<< 13 | samps[k]);
-	  }
-	  //for(int l = 0; l<myev->size();l++)cout << myev->at(l) << " ";
-	  //cout << endl;
-	}
-	//cout << endl;
-	
-	samps.clear();
-	strips.clear();
-      }
-    }
+  const MOLLERDig* dig = simev->Tmol;
+  if (!dig || !dig->b_moller_gem_nstrips ||
+      !dig->moller_gem_module || !dig->moller_gem_strip ||
+      !dig->moller_gem_adc || !dig->moller_gem_samp) {
+    Error("LoadDetector", "GEM digitized branches are not initialized");
+    return HED_FATAL;
   }
-  
+
+  const Int_t nrows = dig->moller_gem_nstrips;
+  if (nrows < 0 ||
+      static_cast<size_t>(nrows) != dig->moller_gem_module->size() ||
+      static_cast<size_t>(nrows) != dig->moller_gem_strip->size() ||
+      static_cast<size_t>(nrows) != dig->moller_gem_adc->size() ||
+      static_cast<size_t>(nrows) != dig->moller_gem_samp->size()) {
+    Error("LoadDetector", "GEM row count does not match its branch vectors");
+    return HED_FATAL;
+  }
+
+  if (!fDecoderMPD) {
+    Error("LoadDetector", "MPD data encoder is not registered");
+    return HED_FATAL;
+  }
+
+  struct RawSample {
+    Int_t plane;
+    Int_t strip;
+    Int_t sample;
+    Int_t adc;
+    Int_t crate;
+    Int_t slot;
+    Int_t apv;
+    UShort_t channel;
+  };
+  std::vector<RawSample> samples;
+  samples.reserve(nrows);
+
+  for (Int_t row = 0; row < nrows; ++row) {
+    const Int_t plane = dig->moller_gem_module->at(row);
+    if (plane < 0 || plane >= 56) {
+      Error("LoadDetector", "GEM plane ID %d is outside [0, 55]", plane);
+      return HED_FATAL;
+    }
+
+    const Int_t strip = dig->moller_gem_strip->at(row);
+    const Int_t sample = dig->moller_gem_samp->at(row);
+    const Int_t adc = dig->moller_gem_adc->at(row);
+    if (strip < 0 || strip >= 605 || sample < 0 ||
+        sample >= kSamplesPerStrip ||
+        adc < 0 || adc > 8191) {
+      Error("LoadDetector", "Invalid strip sample at row %d", row);
+      return HED_FATAL;
+    }
+
+    const size_t apvIndex = static_cast<size_t>(strip / 121);
+    if (static_cast<size_t>(plane) >= detectorMap->second.size() ||
+        apvIndex >= detectorMap->second[plane].size()) {
+      Error("LoadDetector",
+            "Decode map lacks a mapping for GEM plane %d, APV %zu",
+            plane, apvIndex);
+      return HED_FATAL;
+    }
+
+    Int_t crate, slot;
+    UShort_t channel;
+    const Int_t apv = APVnum(detname, plane, strip, crate, slot, channel);
+    if (apv < 0) {
+      Error("LoadDetector", "Could not map GEM plane %d, strip %d", plane, strip);
+      return HED_FATAL;
+    }
+    samples.push_back({plane, strip, sample, adc, crate, slot, apv, channel});
+  }
+
+  std::sort(samples.begin(), samples.end(),
+            [](const RawSample& a, const RawSample& b) {
+              return std::tie(a.plane, a.crate, a.slot, a.apv, a.strip, a.sample) <
+                     std::tie(b.plane, b.crate, b.slot, b.apv, b.strip, b.sample);
+            });
+
+  for (size_t begin = 0; begin < samples.size();) {
+    size_t end = begin + 1;
+    while (end < samples.size() &&
+           samples[end].plane == samples[begin].plane &&
+           samples[end].crate == samples[begin].crate &&
+           samples[end].slot == samples[begin].slot &&
+           samples[end].apv == samples[begin].apv)
+      ++end;
+
+    if (samples[begin].crate < 0 || samples[begin].slot < 0) {
+      Error("LoadDetector", "Invalid crate/slot in GEM decode map");
+      return HED_FATAL;
+    }
+    Decoder::THaSlotData* slotData =
+      crateslot[idx(samples[begin].crate, samples[begin].slot)].get();
+    if (!slotData) {
+      Error("LoadDetector", "No decoder slot for crate %d, slot %d",
+            samples[begin].crate, samples[begin].slot);
+      return HED_FATAL;
+    }
+
+    std::vector<UInt_t>& words = map[slotData];
+    words.push_back(SimDataDecoder::EncodeHeader(
+      fDecoderMPD->GetId(), samples[begin].apv,
+      end - begin + kFloatingAPVChannels * kSamplesPerStrip));
+    // Keep the seven unconnected APV channels at the start of the sample list.
+    for (Int_t channel = 0; channel < kFloatingAPVChannels; ++channel) {
+      for (Int_t sample = 0; sample < kSamplesPerStrip; ++sample)
+        words.push_back(static_cast<UInt_t>(channel) << 13);
+    }
+    for (size_t i = begin; i < end; ++i)
+      words.push_back((samples[i].channel << 13) | samples[i].adc);
+    begin = end;
+  }
+
   return HED_OK;
 }
 
@@ -421,12 +515,12 @@ Int_t MOLLERSimDecoder::AddDetector(std::string detname, TDatime date)
 
 Int_t MOLLERSimDecoder::ReadDetectorDB(std::string detname, TDatime date)
 {
-  //EPAF: in here the det name is the "full" det name i.e. including the spectro name
-  std::string path = std::string(std::getenv("SBS"))+"/DB/";
-  if(std::getenv("DB_DIR")) {
-    path = std::string(std::getenv("DB_DIR"))+"/";
+  const char* dbDir = std::getenv("DB_DIR");
+  const char* sbsDir = std::getenv("SBS");
+  if ((!dbDir || !*dbDir) && (!sbsDir || !*sbsDir)) {
+    Error("ReadDetectorDB", "Neither DB_DIR nor SBS is set");
+    return THaAnalysisObject::kFileError;
   }
-  const string& fileName = path+"db_"+detname+".dat";
   
   const string prefix = detname+".";
   // First, open the common db file and parse info there, later, the
@@ -519,39 +613,63 @@ Int_t MOLLERSimDecoder::ReadDetectorDB(std::string detname, TDatime date)
 
 	fInvGEMDetMap[detname].resize(fInvGEMDetMap[detname].size()+2); //increments the size of this container by two. But it never gets initialized prior to now! We have to trust that the size is zero to start with. Is this safe? Probably not... 
 	
-	//This resizes the fInvGEMDetMap[detname][2*module+axis] to the total size of the decode map
-	for(int m = 0; m<2; m++)(fInvGEMDetMap[detname])[mod*2+m].resize(chanmap.size()/nparam_mod);
-	
-	// std::cout << "(detname, mod, nparam_mod)=(" << detname << ", " << mod << ", " << nparam_mod 
-	// 	  << ")" << std::endl;
+	if (chanmap.size() % nparam_mod != 0) {
+	  Error("ReadDetectorDB", "Invalid channel-map row size for %s",
+		pref_mod.c_str());
+	  fclose(file);
+	  return THaAnalysisObject::kInitError;
+	}
 
-	//	int nparam_mod = 9;
-	int ax_prev = 0;
-	int n_ax = 0, n_ax_x = 0, n_ax_y = 0;
+	std::vector<size_t> axisCounts(2, 0);
+	for (size_t k = 0; k < chanmap.size(); k += nparam_mod) {
+	  const int mapAxis = chanmap[k + 8];
+	  if (mapAxis < 0 || mapAxis > 1) {
+	    Error("ReadDetectorDB", "Invalid axis %d in %s",
+		  mapAxis, pref_mod.c_str());
+	    fclose(file);
+	    return THaAnalysisObject::kInitError;
+	  }
+	  ++axisCounts[mapAxis];
+	}
+	std::vector<std::vector<bool>> assignedPositions(2);
+	for (int mapAxis = 0; mapAxis < 2; ++mapAxis) {
+	  (fInvGEMDetMap[detname])[mod * 2 + mapAxis].resize(axisCounts[mapAxis]);
+	  assignedPositions[mapAxis].resize(axisCounts[mapAxis], false);
+	}
+
+	// Input strip indices advance by APV position, which is not guaranteed to
+	// match the order of channel-map rows.
 	for(size_t k = 0; k < chanmap.size(); k+=nparam_mod) {
-	  //for(int m = 0; m<nparam_mod; m++)std::cout << chanmap[k+m] << " ";
-	  //std::cout << std::endl;
 	  crate  = chanmap[k];
 	  slot   = chanmap[k+1];
 	  mpd   = chanmap[k+2];
 	  apv_num = mpd << 4 | chanmap[k+4];//
-	  //pos = chanmap[k+6];
 	  axis = chanmap[k+8];
-	  if(axis==0)n_ax_x++;
-	  if(axis==1)n_ax_y++;
-	  if(ax_prev!=axis){
-	    n_ax = 0;
-	    ax_prev = axis;
+	  const int apvPosition = chanmap[k+6];
+	  const int invert = chanmap[k+7];
+	  if (apvPosition < 0 ||
+	      static_cast<size_t>(apvPosition) >= axisCounts[axis] ||
+	      invert < 0 || invert > 1 ||
+	      assignedPositions[axis][apvPosition]) {
+	    Error("ReadDetectorDB", "Invalid or duplicate APV position %d on axis %d in %s",
+		  apvPosition, axis, pref_mod.c_str());
+	    fclose(file);
+	    return THaAnalysisObject::kInitError;
 	  }
-	  ch_lo = 128*n_ax;
-	  ch_hi = 128*(n_ax+1)-1;
-	  //mod*2+axis???
-	  //std::cout << mod << " " << mod*2+axis << " " << fInvGEMDetMap[detname].size() << " " << mpd << " " << chanmap[k+4] << " " << apv_num << " " << n_ax << endl;
-	  (fInvGEMDetMap[detname])[mod*2+axis][n_ax]=gemstripinfo(crate, slot, apv_num);
-	  n_ax++;
+	  assignedPositions[axis][apvPosition] = true;
+	  (fInvGEMDetMap[detname])[mod * 2 + axis][apvPosition] =
+	    gemstripinfo(crate, slot, apv_num, invert);
 	}
-	(fInvGEMDetMap[detname])[mod*2+0].resize(n_ax_x);
-	(fInvGEMDetMap[detname])[mod*2+1].resize(n_ax_y);
+	for (int mapAxis = 0; mapAxis < 2; ++mapAxis) {
+	  if (std::find(assignedPositions[mapAxis].begin(),
+			assignedPositions[mapAxis].end(), false) !=
+	      assignedPositions[mapAxis].end()) {
+	    Error("ReadDetectorDB", "Incomplete APV positions on axis %d in %s",
+		  mapAxis, pref_mod.c_str());
+	    fclose(file);
+	    return THaAnalysisObject::kInitError;
+	  }
+	}
 	/*
 	std::string planeconfig;
 	//cout << "prefix module "  << pref_mod.c_str() << endl;
@@ -742,30 +860,24 @@ void MOLLERSimDecoder::ChanToROC(const std::string& detname, Int_t h_chan,
 int MOLLERSimDecoder::APVnum(const std::string& detname, Int_t mod, Int_t h_chan,
 			  Int_t &crate, Int_t &slot, UShort_t &chan) const
 {
-  chan = h_chan%128;
-  int n = (h_chan-chan)/128;
+  const Int_t apvPosition = h_chan / kPhysicalStripsPerAPV;
+  const Int_t stripInAPV = h_chan % kPhysicalStripsPerAPV;
+  const auto detectorMap = fInvGEMDetMap.find(detname);
+  if (detectorMap == fInvGEMDetMap.end() || mod < 0 ||
+      static_cast<size_t>(mod) >= detectorMap->second.size() ||
+      apvPosition < 0 ||
+      static_cast<size_t>(apvPosition) >= detectorMap->second[mod].size())
+    return -1;
 
-  // std::cout << "(detname, mod, h_chan, chan, n )= (" << detname << ", " << mod << ", "
-  // 	    << h_chan << ", " << chan << ", " << n << ")" << std::endl;
-  
-  assert(mod<fInvGEMDetMap.at(detname).size());
-  assert(n<(fInvGEMDetMap.at(detname)[mod]).size());
+  const gemstripinfo& apv = detectorMap->second[mod][apvPosition];
+  const Int_t rawChannel = MollerRawChannelForStrip(stripInAPV, apv.invert);
+  if (rawChannel < 0)
+    return -1;
 
-  // if( mod>fInvGEMDetMap.at(detname).size() ){
-  //   std::err << "ERROR: map size =  " << " for detector " << detname 
-  // 	     << " is smaller than module size =  " << mod << std:: endl;
-  //   //return -1;
-  // }else if( n>(fInvGEMDetMap.at(detname)[mod]).size() ){
-  //   return -1;
-  // }
-  //if((fInvGEMDetMap.at(detname))[mod][n].chan_lo<=h_chan &&
-  // hchan <= (fInvGEMDetMap.at(detname))[mod][n].chan_hi){
-  crate = ((fInvGEMDetMap.at(detname))[mod][n]).crate;
-  slot = ((fInvGEMDetMap.at(detname))[mod][n]).slot;
-  return ((fInvGEMDetMap.at(detname))[mod][n]).apvnum;
-  //}else{
-  //return -1;
-  //}
+  crate = apv.crate;
+  slot = apv.slot;
+  chan = static_cast<UShort_t>(rawChannel);
+  return apv.apvnum;
 }
 
 /*

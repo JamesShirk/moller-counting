@@ -1,0 +1,533 @@
+# Date/Time = Fri July 26 17:50:14 2023 
+# database format: the tracker consists of a collection of modules: 
+# database properties will be organized by module, not by "plane" as in old moller-offline
+
+# Geometry and calibration/decode information:
+# Position.x and angle.z are converted to the analyzer frame; do not copy GDML
+# placement signs directly into these fields.
+# Module positions are the physical origins; U/V strip offsets are applied by the digitizer.
+
+
+moller.diggem.modules = m0 m1 m2 m3 m4 m5 m6  m7 m8 m9 m10 m11 m12 m13  m14 m15 m16 m17 m18 m19 m20  m21 m22 m23 m24 m25 m26 m27
+
+
+moller.diggem.is_mc = 1
+
+
+moller.diggem.pedestalmode = 0
+moller.diggem.dump_geometry_info = 0
+
+moller.diggem.plot_common_mode = 0
+
+moller.diggem.commonmode_flag = 0
+moller.diggem.commonmode_online_flag = 4 
+moller.diggem.commonmode_nstriplo = 28
+moller.diggem.commonmode_nstriphi = 28
+moller.diggem.commonmode_niter = 3
+moller.diggem.commonmode_minstrips = 20
+moller.diggem.commonmode_danning_nsigma_cut = 5.0
+moller.diggem.commonmode_binwidth_nsigma = 2.0
+moller.diggem.commonmode_scanrange_nsigma = 5.0
+moller.diggem.commonmode_stepsize_nsigma = 0.25
+moller.diggem.correct_commonmode = 0
+moller.diggem.correct_common_mode_minstrips = 15
+moller.diggem.correct_common_mode_nsigma = 2.0
+moller.diggem.use_commonmode_rolling_average = 1
+moller.diggem.commonmode_nevents_lookback = 10
+
+
+moller.4gem.plot_event_info = 0
+
+
+moller.diggem.threshold_sample = 60.0
+moller.diggem.threshold_stripsum = 100.0
+moller.diggem.threshold_clustersum = 100.0
+
+moller.diggem.ADCasym_cut = 0.8
+moller.diggem.deltat_cut = 30.0
+moller.diggem.corrcoeff_cut = 0.2
+moller.diggem.filterflag1D = 0 
+moller.diggem.filterflag2D = 0
+
+moller.diggem.peakprominence_minsigma = 2.5
+moller.diggem.peakprominence_minfraction = 0.1
+
+moller.diggem.maxnu_charge = 3
+moller.diggem.maxnv_charge = 3
+moller.diggem.maxnu_pos = 3
+moller.diggem.maxnv_pos = 3
+
+
+# moller.diggem.pedu = 1500.0
+# moller.diggem.rmsu = 8.0
+# moller.diggem.pedu = 1500.0
+# moller.diggem.rmsu = 8.0
+
+moller.diggem.onlinezerosuppression = 1
+
+
+moller.diggem.minhitsontrack = 3
+moller.diggem.maxhitcombos = 50000
+moller.diggem.maxhitcombos_inner = 100000
+moller.diggem.maxhitcombos_total = 1.e10
+moller.diggem.gridbinwidthx = 0.05
+moller.diggem.gridbinwidthy = 0.05
+moller.diggem.gridedgetolerancex = 0.0025
+moller.diggem.gridedgetolerancey = 0.0025
+moller.diggem.sigmahitshape = 0.0004
+moller.diggem.sigmahitpos = 0.00023 # 0.15 mm or 150 um
+moller.diggem.trackchi2cut = 10000  # 40 50 #50000.0
+
+moller.diggem.xpfp.min = -0.55
+moller.diggem.xpfp.max =  0.55
+moller.diggem.ypfp.min = -0.55
+moller.diggem.ypfp.max =  0.55
+
+
+moller.diggem.useconstraint = 0
+moller.diggem.useopticsconstraint = 0
+moller.diggem.useslopeconstraint = 0
+moller.4digusestriptimingcut = 0
+
+# Combined geometry: seven chambers in each of four layers.
+# DB module mN corresponds to remoll detector DetNo 300+N.
+# Input plane p maps to chamber m(p/2), with even/odd p selecting U/V.
+
+moller.diggem.nstripsu = 605
+moller.diggem.nstripsv = 605
+moller.diggem.size = 0.5068 0.4923 0.001
+moller.diggem.uangle = 166.75
+moller.diggem.vangle = -166.75
+moller.diggem.uoffset = -0.047
+moller.diggem.voffset = 0.047
+moller.diggem.upitch = 0.00082
+moller.diggem.vpitch = 0.00082
+moller.diggem.apvmap = 3
+moller.diggem.ugain = 1
+moller.diggem.vgain = 1
+
+moller.diggem.m0.layer = 0
+moller.diggem.m1.layer = 0
+moller.diggem.m2.layer = 0
+moller.diggem.m3.layer = 0
+moller.diggem.m4.layer = 0
+moller.diggem.m5.layer = 0
+moller.diggem.m6.layer = 0
+moller.diggem.m7.layer = 1
+moller.diggem.m8.layer = 1
+moller.diggem.m9.layer = 1
+moller.diggem.m10.layer = 1
+moller.diggem.m11.layer = 1
+moller.diggem.m12.layer = 1
+moller.diggem.m13.layer = 1
+moller.diggem.m14.layer = 2
+moller.diggem.m15.layer = 2
+moller.diggem.m16.layer = 2
+moller.diggem.m17.layer = 2
+moller.diggem.m18.layer = 2
+moller.diggem.m19.layer = 2
+moller.diggem.m20.layer = 2
+moller.diggem.m21.layer = 3
+moller.diggem.m22.layer = 3
+moller.diggem.m23.layer = 3
+moller.diggem.m24.layer = 3
+moller.diggem.m25.layer = 3
+moller.diggem.m26.layer = 3
+moller.diggem.m27.layer = 3
+
+moller.diggem.m0.position =    -0.513790742    0.642922066    0.0015        
+moller.diggem.m0.angle =        0.0            0.0            38.571428571
+moller.diggem.m1.position =    -0.823000000   -0.000842426    0.0015        
+moller.diggem.m1.angle =        0.0            0.0            90.0        
+moller.diggem.m2.position =    -0.512473472   -0.643972554    0.0015        
+moller.diggem.m2.angle =        0.0            0.0            141.428571429
+moller.diggem.m3.position =     0.183956033   -0.802178214    0.0015        
+moller.diggem.m3.angle =        0.0            0.0            192.857142857
+moller.diggem.m4.position =     0.741862893   -0.356327318    0.0015        
+moller.diggem.m4.angle =        0.0            0.0            244.285714286
+moller.diggem.m5.position =     0.741131863    0.357845317    0.0015        
+moller.diggem.m5.angle =        0.0            0.0            295.714285714
+moller.diggem.m6.position =     0.182313424    0.802553129    0.0015        
+moller.diggem.m6.angle =        0.0            0.0            347.142857143
+
+moller.diggem.m7.position =    -0.513790742    0.642922066    0.3968
+moller.diggem.m7.angle =        0.0            0.0            38.571428571
+moller.diggem.m8.position =    -0.823000000   -0.000842426    0.3968
+moller.diggem.m8.angle =        0.0            0.0            90.0        
+moller.diggem.m9.position =    -0.512473472   -0.643972554    0.3968
+moller.diggem.m9.angle =        0.0            0.0            141.428571429
+moller.diggem.m10.position =    0.183956033   -0.802178214    0.3968
+moller.diggem.m10.angle =       0.0            0.0            192.857142857
+moller.diggem.m11.position =    0.741862893   -0.356327318    0.3968
+moller.diggem.m11.angle =       0.0            0.0            244.285714286
+moller.diggem.m12.position =    0.741131863    0.357845317    0.3968
+moller.diggem.m12.angle =       0.0            0.0            295.714285714
+moller.diggem.m13.position =    0.182313424    0.802553129    0.3968
+moller.diggem.m13.angle =       0.0            0.0            347.142857143
+
+moller.diggem.m14.position =   -0.533118926    0.667158842    0.6065
+moller.diggem.m14.angle =       0.0            0.0            38.571428571
+moller.diggem.m15.position =   -0.854000000   -0.000842426    0.6065
+moller.diggem.m15.angle =       0.0            0.0            90.0        
+moller.diggem.m16.position =   -0.531801656   -0.668209330    0.6065
+moller.diggem.m16.angle =       0.0            0.0            141.428571429
+moller.diggem.m17.position =    0.190854182   -0.832400979    0.6065
+moller.diggem.m17.angle =       0.0            0.0            192.857142857
+moller.diggem.m18.position =    0.769792928   -0.369777714    0.6065
+moller.diggem.m18.angle =       0.0            0.0            244.285714286
+moller.diggem.m19.position =    0.769061898    0.371295713    0.6065
+moller.diggem.m19.angle =       0.0            0.0            295.714285714
+moller.diggem.m20.position =    0.189211573    0.832775894    0.6065
+moller.diggem.m20.angle =       0.0            0.0            347.142857143
+
+moller.diggem.m21.position =   -0.533118926    0.667158842    1.0018
+moller.diggem.m21.angle =       0.0            0.0            38.571428571
+moller.diggem.m22.position =   -0.854000000   -0.000842426    1.0018
+moller.diggem.m22.angle =       0.0            0.0            90.0        
+moller.diggem.m23.position =   -0.531801656   -0.668209330    1.0018
+moller.diggem.m23.angle =       0.0            0.0            141.428571429
+moller.diggem.m24.position =    0.190854182   -0.832400979    1.0018
+moller.diggem.m24.angle =       0.0            0.0            192.857142857
+moller.diggem.m25.position =    0.769792928   -0.369777714    1.0018
+moller.diggem.m25.angle =       0.0            0.0            244.285714286
+moller.diggem.m26.position =    0.769061898    0.371295713    1.0018
+moller.diggem.m26.angle =       0.0            0.0            295.714285714
+moller.diggem.m27.position =    0.189211573    0.832775894    1.0018
+moller.diggem.m27.angle =       0.0            0.0            347.142857143
+
+moller.diggem.m0.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13     0    100   0     15    4     1     0
+      2     13     0    100   2     13    3     1     0
+      2     13     0    100   4     11    2     1     0
+      2     13     0    100   6     9     1     1     0
+      2     13     0    100   8     7     0     1     0
+      2     13     0    100   1     14    4     1     1
+      2     13     0    100   3     12    3     1     1
+      2     13     0    100   5     10    2     1     1
+      2     13     0    100   7     8     1     1     1
+      2     13     0    100   9     6     0     1     1
+moller.diggem.m1.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13     1    101   0     15    4     1     0
+      2     13     1    101   2     13    3     1     0
+      2     13     1    101   4     11    2     1     0
+      2     13     1    101   6     9     1     1     0
+      2     13     1    101   8     7     0     1     0
+      2     13     1    101   1     14    4     1     1
+      2     13     1    101   3     12    3     1     1
+      2     13     1    101   5     10    2     1     1
+      2     13     1    101   7     8     1     1     1
+      2     13     1    101   9     6     0     1     1
+moller.diggem.m2.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13     2    102   0     15    4     1     0
+      2     13     2    102   2     13    3     1     0
+      2     13     2    102   4     11    2     1     0
+      2     13     2    102   6     9     1     1     0
+      2     13     2    102   8     7     0     1     0
+      2     13     2    102   1     14    4     1     1
+      2     13     2    102   3     12    3     1     1
+      2     13     2    102   5     10    2     1     1
+      2     13     2    102   7     8     1     1     1
+      2     13     2    102   9     6     0     1     1
+moller.diggem.m3.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13     3    103   0     15    4     1     0
+      2     13     3    103   2     13    3     1     0
+      2     13     3    103   4     11    2     1     0
+      2     13     3    103   6     9     1     1     0
+      2     13     3    103   8     7     0     1     0
+      2     13     3    103   1     14    4     1     1
+      2     13     3    103   3     12    3     1     1
+      2     13     3    103   5     10    2     1     1
+      2     13     3    103   7     8     1     1     1
+      2     13     3    103   9     6     0     1     1
+moller.diggem.m4.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13     4    104   0     15    4     1     0
+      2     13     4    104   2     13    3     1     0
+      2     13     4    104   4     11    2     1     0
+      2     13     4    104   6     9     1     1     0
+      2     13     4    104   8     7     0     1     0
+      2     13     4    104   1     14    4     1     1
+      2     13     4    104   3     12    3     1     1
+      2     13     4    104   5     10    2     1     1
+      2     13     4    104   7     8     1     1     1
+      2     13     4    104   9     6     0     1     1
+moller.diggem.m5.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13     5    105   0     15    4     1     0
+      2     13     5    105   2     13    3     1     0
+      2     13     5    105   4     11    2     1     0
+      2     13     5    105   6     9     1     1     0
+      2     13     5    105   8     7     0     1     0
+      2     13     5    105   1     14    4     1     1
+      2     13     5    105   3     12    3     1     1
+      2     13     5    105   5     10    2     1     1
+      2     13     5    105   7     8     1     1     1
+      2     13     5    105   9     6     0     1     1
+moller.diggem.m6.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13     6    106   0     15    4     1     0
+      2     13     6    106   2     13    3     1     0
+      2     13     6    106   4     11    2     1     0
+      2     13     6    106   6     9     1     1     0
+      2     13     6    106   8     7     0     1     0
+      2     13     6    106   1     14    4     1     1
+      2     13     6    106   3     12    3     1     1
+      2     13     6    106   5     10    2     1     1
+      2     13     6    106   7     8     1     1     1
+      2     13     6    106   9     6     0     1     1
+moller.diggem.m7.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13     7    107   0     15    4     1     0
+      2     13     7    107   2     13    3     1     0
+      2     13     7    107   4     11    2     1     0
+      2     13     7    107   6     9     1     1     0
+      2     13     7    107   8     7     0     1     0
+      2     13     7    107   1     14    4     1     1
+      2     13     7    107   3     12    3     1     1
+      2     13     7    107   5     10    2     1     1
+      2     13     7    107   7     8     1     1     1
+      2     13     7    107   9     6     0     1     1
+moller.diggem.m8.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13     8    108   0     15    4     1     0
+      2     13     8    108   2     13    3     1     0
+      2     13     8    108   4     11    2     1     0
+      2     13     8    108   6     9     1     1     0
+      2     13     8    108   8     7     0     1     0
+      2     13     8    108   1     14    4     1     1
+      2     13     8    108   3     12    3     1     1
+      2     13     8    108   5     10    2     1     1
+      2     13     8    108   7     8     1     1     1
+      2     13     8    108   9     6     0     1     1
+moller.diggem.m9.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13     9    109   0     15    4     1     0
+      2     13     9    109   2     13    3     1     0
+      2     13     9    109   4     11    2     1     0
+      2     13     9    109   6     9     1     1     0
+      2     13     9    109   8     7     0     1     0
+      2     13     9    109   1     14    4     1     1
+      2     13     9    109   3     12    3     1     1
+      2     13     9    109   5     10    2     1     1
+      2     13     9    109   7     8     1     1     1
+      2     13     9    109   9     6     0     1     1
+moller.diggem.m10.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    10    110   0     15    4     1     0
+      2     13    10    110   2     13    3     1     0
+      2     13    10    110   4     11    2     1     0
+      2     13    10    110   6     9     1     1     0
+      2     13    10    110   8     7     0     1     0
+      2     13    10    110   1     14    4     1     1
+      2     13    10    110   3     12    3     1     1
+      2     13    10    110   5     10    2     1     1
+      2     13    10    110   7     8     1     1     1
+      2     13    10    110   9     6     0     1     1
+moller.diggem.m11.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    11    111   0     15    4     1     0
+      2     13    11    111   2     13    3     1     0
+      2     13    11    111   4     11    2     1     0
+      2     13    11    111   6     9     1     1     0
+      2     13    11    111   8     7     0     1     0
+      2     13    11    111   1     14    4     1     1
+      2     13    11    111   3     12    3     1     1
+      2     13    11    111   5     10    2     1     1
+      2     13    11    111   7     8     1     1     1
+      2     13    11    111   9     6     0     1     1
+moller.diggem.m12.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    12    112   0     15    4     1     0
+      2     13    12    112   2     13    3     1     0
+      2     13    12    112   4     11    2     1     0
+      2     13    12    112   6     9     1     1     0
+      2     13    12    112   8     7     0     1     0
+      2     13    12    112   1     14    4     1     1
+      2     13    12    112   3     12    3     1     1
+      2     13    12    112   5     10    2     1     1
+      2     13    12    112   7     8     1     1     1
+      2     13    12    112   9     6     0     1     1
+moller.diggem.m13.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    13    113   0     15    4     1     0
+      2     13    13    113   2     13    3     1     0
+      2     13    13    113   4     11    2     1     0
+      2     13    13    113   6     9     1     1     0
+      2     13    13    113   8     7     0     1     0
+      2     13    13    113   1     14    4     1     1
+      2     13    13    113   3     12    3     1     1
+      2     13    13    113   5     10    2     1     1
+      2     13    13    113   7     8     1     1     1
+      2     13    13    113   9     6     0     1     1
+moller.diggem.m14.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    14    114   0     15    4     1     0
+      2     13    14    114   2     13    3     1     0
+      2     13    14    114   4     11    2     1     0
+      2     13    14    114   6     9     1     1     0
+      2     13    14    114   8     7     0     1     0
+      2     13    14    114   1     14    4     1     1
+      2     13    14    114   3     12    3     1     1
+      2     13    14    114   5     10    2     1     1
+      2     13    14    114   7     8     1     1     1
+      2     13    14    114   9     6     0     1     1
+moller.diggem.m15.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    15    115   0     15    4     1     0
+      2     13    15    115   2     13    3     1     0
+      2     13    15    115   4     11    2     1     0
+      2     13    15    115   6     9     1     1     0
+      2     13    15    115   8     7     0     1     0
+      2     13    15    115   1     14    4     1     1
+      2     13    15    115   3     12    3     1     1
+      2     13    15    115   5     10    2     1     1
+      2     13    15    115   7     8     1     1     1
+      2     13    15    115   9     6     0     1     1
+moller.diggem.m16.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    16    116   0     15    4     1     0
+      2     13    16    116   2     13    3     1     0
+      2     13    16    116   4     11    2     1     0
+      2     13    16    116   6     9     1     1     0
+      2     13    16    116   8     7     0     1     0
+      2     13    16    116   1     14    4     1     1
+      2     13    16    116   3     12    3     1     1
+      2     13    16    116   5     10    2     1     1
+      2     13    16    116   7     8     1     1     1
+      2     13    16    116   9     6     0     1     1
+moller.diggem.m17.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    17    117   0     15    4     1     0
+      2     13    17    117   2     13    3     1     0
+      2     13    17    117   4     11    2     1     0
+      2     13    17    117   6     9     1     1     0
+      2     13    17    117   8     7     0     1     0
+      2     13    17    117   1     14    4     1     1
+      2     13    17    117   3     12    3     1     1
+      2     13    17    117   5     10    2     1     1
+      2     13    17    117   7     8     1     1     1
+      2     13    17    117   9     6     0     1     1
+moller.diggem.m18.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    18    118   0     15    4     1     0
+      2     13    18    118   2     13    3     1     0
+      2     13    18    118   4     11    2     1     0
+      2     13    18    118   6     9     1     1     0
+      2     13    18    118   8     7     0     1     0
+      2     13    18    118   1     14    4     1     1
+      2     13    18    118   3     12    3     1     1
+      2     13    18    118   5     10    2     1     1
+      2     13    18    118   7     8     1     1     1
+      2     13    18    118   9     6     0     1     1
+moller.diggem.m19.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    19    119   0     15    4     1     0
+      2     13    19    119   2     13    3     1     0
+      2     13    19    119   4     11    2     1     0
+      2     13    19    119   6     9     1     1     0
+      2     13    19    119   8     7     0     1     0
+      2     13    19    119   1     14    4     1     1
+      2     13    19    119   3     12    3     1     1
+      2     13    19    119   5     10    2     1     1
+      2     13    19    119   7     8     1     1     1
+      2     13    19    119   9     6     0     1     1
+moller.diggem.m20.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    20    120   0     15    4     1     0
+      2     13    20    120   2     13    3     1     0
+      2     13    20    120   4     11    2     1     0
+      2     13    20    120   6     9     1     1     0
+      2     13    20    120   8     7     0     1     0
+      2     13    20    120   1     14    4     1     1
+      2     13    20    120   3     12    3     1     1
+      2     13    20    120   5     10    2     1     1
+      2     13    20    120   7     8     1     1     1
+      2     13    20    120   9     6     0     1     1
+moller.diggem.m21.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    21    121   0     15    4     1     0
+      2     13    21    121   2     13    3     1     0
+      2     13    21    121   4     11    2     1     0
+      2     13    21    121   6     9     1     1     0
+      2     13    21    121   8     7     0     1     0
+      2     13    21    121   1     14    4     1     1
+      2     13    21    121   3     12    3     1     1
+      2     13    21    121   5     10    2     1     1
+      2     13    21    121   7     8     1     1     1
+      2     13    21    121   9     6     0     1     1
+moller.diggem.m22.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    22    122   0     15    4     1     0
+      2     13    22    122   2     13    3     1     0
+      2     13    22    122   4     11    2     1     0
+      2     13    22    122   6     9     1     1     0
+      2     13    22    122   8     7     0     1     0
+      2     13    22    122   1     14    4     1     1
+      2     13    22    122   3     12    3     1     1
+      2     13    22    122   5     10    2     1     1
+      2     13    22    122   7     8     1     1     1
+      2     13    22    122   9     6     0     1     1
+moller.diggem.m23.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    23    123   0     15    4     1     0
+      2     13    23    123   2     13    3     1     0
+      2     13    23    123   4     11    2     1     0
+      2     13    23    123   6     9     1     1     0
+      2     13    23    123   8     7     0     1     0
+      2     13    23    123   1     14    4     1     1
+      2     13    23    123   3     12    3     1     1
+      2     13    23    123   5     10    2     1     1
+      2     13    23    123   7     8     1     1     1
+      2     13    23    123   9     6     0     1     1
+moller.diggem.m24.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    24    124   0     15    4     1     0
+      2     13    24    124   2     13    3     1     0
+      2     13    24    124   4     11    2     1     0
+      2     13    24    124   6     9     1     1     0
+      2     13    24    124   8     7     0     1     0
+      2     13    24    124   1     14    4     1     1
+      2     13    24    124   3     12    3     1     1
+      2     13    24    124   5     10    2     1     1
+      2     13    24    124   7     8     1     1     1
+      2     13    24    124   9     6     0     1     1
+moller.diggem.m25.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    25    125   0     15    4     1     0
+      2     13    25    125   2     13    3     1     0
+      2     13    25    125   4     11    2     1     0
+      2     13    25    125   6     9     1     1     0
+      2     13    25    125   8     7     0     1     0
+      2     13    25    125   1     14    4     1     1
+      2     13    25    125   3     12    3     1     1
+      2     13    25    125   5     10    2     1     1
+      2     13    25    125   7     8     1     1     1
+      2     13    25    125   9     6     0     1     1
+moller.diggem.m26.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    26    126   0     15    4     1     0
+      2     13    26    126   2     13    3     1     0
+      2     13    26    126   4     11    2     1     0
+      2     13    26    126   6     9     1     1     0
+      2     13    26    126   8     7     0     1     0
+      2     13    26    126   1     14    4     1     1
+      2     13    26    126   3     12    3     1     1
+      2     13    26    126   5     10    2     1     1
+      2     13    26    126   7     8     1     1     1
+      2     13    26    126   9     6     0     1     1
+moller.diggem.m27.chanmap =
+## Crate   Slot  mpd    gem  adc   i2c   pos   inv   axis
+      2     13    27    127   0     15    4     1     0
+      2     13    27    127   2     13    3     1     0
+      2     13    27    127   4     11    2     1     0
+      2     13    27    127   6     9     1     1     0
+      2     13    27    127   8     7     0     1     0
+      2     13    27    127   1     14    4     1     1
+      2     13    27    127   3     12    3     1     1
+      2     13    27    127   5     10    2     1     1
+      2     13    27    127   7     8     1     1     1
+      2     13    27    127   9     6     0     1     1

@@ -481,7 +481,7 @@ Int_t MOLLERGEMModule::ReadDatabase( const TDatime& date ){
     fCommonModeFlag = -1;
     fPedestalMode = false;
     fOnlineZeroSuppression = true;
-    fAPVmapping = MOLLERGEM::kMC;
+    fAPVmapping = MOLLERGEM::kUVA_MOLLER;
   }
 
   fPxU = cos( fUAngle * TMath::DegToRad() );
@@ -4942,24 +4942,26 @@ Int_t MOLLERGEMModule::GetStripNumber( UInt_t rawstrip, UInt_t pos, UInt_t inver
   Int_t RstripNb = APVMAP[fAPVmapping][rawstrip];
   Int_t RstripPos=0;
   if(fAPVmapping == MOLLERGEM::kUVA_MOLLER){
-  if(rawstrip<7) return RstripPos=640;//need to make it axis dependend - For moller GEM (for both U/V axis, 640 position would beyond its maximum strip pos;
-  else{
-  int count =0;
-  for(auto &skip_ch:g_skip_channel){
-	if(RstripNb>(Int_t)(APVMAP[fAPVmapping][skip_ch]))
-		count++;
-	}
-  RstripNb -=count;
-  RstripNb = RstripNb + (120-2*RstripNb)*invert;
-  RstripPos = RstripNb + 121*pos;}
+    if(rawstrip<7) return RstripPos=640;//need to make it axis dependend - For moller GEM (for both U/V axis, 640 position would beyond its maximum strip pos;
+    else{
+      int count =0;
+      for(auto &skip_ch:g_skip_channel){
+	      if(RstripNb>(Int_t)(APVMAP[fAPVmapping][skip_ch]))
+	    	  count++;
+	    }
+      RstripNb -=count;
+      RstripNb = RstripNb + (120-2*RstripNb)*invert;
+      RstripPos = RstripNb + 121*pos;
+    }
   }
   else{
-  RstripNb = RstripNb + (127-2*RstripNb)*invert;
-  RstripPos = RstripNb + 128*pos;}
+    RstripNb = RstripNb + (127-2*RstripNb)*invert;
+    RstripPos = RstripNb + 128*pos;
+  }
 
-  if( fIsMC ){
-    return rawstrip + 128*pos;
-  }
+  // if( fIsMC ){
+  //   return rawstrip + 128*pos;
+  // }
   
   return RstripPos;
 }
