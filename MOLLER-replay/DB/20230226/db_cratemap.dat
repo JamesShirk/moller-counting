@@ -9,5 +9,22 @@ TSROC 21
 ==== Crate 2 type vme
 13 3561 10
 
+#==== Crate 6 type vme
+# slot module bank
+#3 250 250
+#17 250 250
+
+#==== Crate 7 type vme
+# slot module bank
+#3 250 250
+#6 250 250
+
+
 ==== Crate 1 type vme
 3  250   3
+
+
+# WM data DB
+#==== Crate 1 type vme
+#4 250 3
+#5 250 3

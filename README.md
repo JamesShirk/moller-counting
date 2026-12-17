@@ -32,7 +32,7 @@ bin etc include lib run_replay_here
 
 You should add the line 
 ```
-source /path/to/desired/installation/directory/bin/mollerenv.(c)sh 
+source /path/to/installation/directory/bin/mollerenv.(c)sh 
 ```
 to your login script, where the choice to source mollerenv.sh or mollerenv.csh depends on your preferred shell. This script sets the environment variable MOLLER to the top-level installation directory for moller-counting and adds $MOLLER/lib to $LD_LIBRARY_PATH (or $DYLD_LIBRARY_PATH on Mac). 
 

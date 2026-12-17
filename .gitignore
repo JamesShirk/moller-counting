@@ -1,3 +1,7 @@
 build
 install
 *.root
+MOLLER-replay/*/*ped*.dat
+MOLLER-replay/*/*/*ped*.dat
+MOLLER-replay/*/*cmr*.dat
+MOLLER-replay/*/*/*cmr*.dat

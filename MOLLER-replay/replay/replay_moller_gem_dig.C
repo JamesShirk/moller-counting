@@ -38,7 +38,7 @@ void replay_moller_gem_dig(
     const char* dbdir = "MOLLER-replay/DB/20261214",
     UInt_t firstevent = 0,
     Long64_t nevents = 0,
-    const char* detectorConfig = "4gem")
+    const char* detectorConfig = "diggem")
 {
     if (gSystem->AccessPathName(inputfile)) {
         std::cerr << "Input ROOT file does not exist: " << inputfile << std::endl;
@@ -113,15 +113,17 @@ void replay_moller_gem_dig(
                   << std::endl;
         return;
     }
+    
     THaInterface::SetDecoder(MOLLERSimDecoder::Class());
 
     gSystem->Setenv("DB_DIR", dbRoot.Data());
-    MOLLERSpectrometer* moller =
-        new MOLLERSpectrometer("moller", "MOLLER GEM simulation");
+
+    MOLLERSpectrometer* moller = new MOLLERSpectrometer("moller", "MOLLER GEM simulation");
+
     TString trackerDescription = detectorName + " GEM simulation";
-    MOLLERGEMSpectrometerTracker* tracker =
-        new MOLLERGEMSpectrometerTracker(
-            detectorName.Data(), trackerDescription.Data());
+
+    MOLLERGEMSpectrometerTracker* tracker = new MOLLERGEMSpectrometerTracker(detectorName.Data(), trackerDescription.Data());
+
     moller->AddDetector(tracker);
     gHaApps->Add(moller);
 
