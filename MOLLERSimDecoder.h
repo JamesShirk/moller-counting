@@ -65,6 +65,7 @@ class MOLLERSimDecoder : public Podd::SimDecoder {
   struct gemstripinfo{
     uint crate;
     uint slot;
+    // Effective MPD channel (MPD ID shifted into the APV channel field).
     uint apvnum;
     uint invert;
     //uint chan_lo;

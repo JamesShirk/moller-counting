@@ -117,6 +117,7 @@ void MOLLERDig::Init(TTree *tree)
    // Set branch addresses and branch pointers
    fChain = 0;
    if (!tree) return;
+   // Digitizer versions use one of these prefixes for the same five branches.
    const TString prefix = tree->GetBranch("moller.gem.nstrips")
       ? "moller.gem." : "moller.";
    const char* suffixes[] = { "nstrips", "module", "strip", "adc", "samp" };

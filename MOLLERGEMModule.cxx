@@ -481,6 +481,7 @@ Int_t MOLLERGEMModule::ReadDatabase( const TDatime& date ){
     fCommonModeFlag = -1;
     fPedestalMode = false;
     fOnlineZeroSuppression = true;
+    // Replay payloads use the same MOLLER APV strip mapping as MC data.
     fAPVmapping = MOLLERGEM::kUVA_MOLLER;
   }
 

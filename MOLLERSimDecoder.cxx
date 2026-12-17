@@ -58,6 +58,8 @@ constexpr Int_t kFloatingAPVChannels = 7;
 constexpr Int_t kPhysicalStripsPerAPV = 121;
 constexpr Int_t kSamplesPerStrip = 6;
 
+// The map is axis-dependent: channel 7 maps to strip 0 for a normal APV,
+// while the second axis reverses the physical-strip order.
 const std::array<std::array<Int_t, kPhysicalStripsPerAPV>, 2>&
 MollerRawChannelMap()
 {
@@ -355,6 +357,8 @@ Int_t MOLLERSimDecoder::LoadDetector( std::map<Decoder::THaSlotData*,
   }
 
   const Int_t nrows = dig->moller_gem_nstrips;
+  // moller_gem_nstrips counts digitized sample rows, not unique fired strips;
+  // a single strip normally contributes six rows (one per sample).
   if (nrows < 0 ||
       static_cast<size_t>(nrows) != dig->moller_gem_module->size() ||
       static_cast<size_t>(nrows) != dig->moller_gem_strip->size() ||
@@ -424,6 +428,7 @@ Int_t MOLLERSimDecoder::LoadDetector( std::map<Decoder::THaSlotData*,
                      std::tie(b.plane, b.crate, b.slot, b.apv, b.strip, b.sample);
             });
 
+  // Each plane/APV group becomes one simulated MPD payload.
   for (size_t begin = 0; begin < samples.size();) {
     size_t end = begin + 1;
     while (end < samples.size() &&
@@ -610,7 +615,8 @@ Int_t MOLLERSimDecoder::ReadDetectorDB(std::string detname, TDatime date)
 	};
 	err+= THaAnalysisObject::LoadDB(file, date, request_gem, pref_mod.c_str());
 
-	fInvGEMDetMap[detname].resize(fInvGEMDetMap[detname].size()+2); //increments the size of this container by two. But it never gets initialized prior to now! We have to trust that the size is zero to start with. Is this safe? Probably not... 
+	// Store U and V maps for this module as adjacent flattened indices.
+	fInvGEMDetMap[detname].resize(fInvGEMDetMap[detname].size()+2);
 	
 	if (chanmap.size() % nparam_mod != 0) {
 	  Error("ReadDetectorDB", "Invalid channel-map row size for %s",
@@ -859,6 +865,8 @@ void MOLLERSimDecoder::ChanToROC(const std::string& detname, Int_t h_chan,
 int MOLLERSimDecoder::APVnum(const std::string& detname, Int_t mod, Int_t h_chan,
 			  Int_t &crate, Int_t &slot, UShort_t &chan) const
 {
+  // h_chan is a global strip index: modulo gives the strip within an APV,
+  // while division gives the APV's database position.
   const Int_t apvPosition = h_chan / kPhysicalStripsPerAPV;
   const Int_t stripInAPV = h_chan % kPhysicalStripsPerAPV;
   const auto detectorMap = fInvGEMDetMap.find(detname);

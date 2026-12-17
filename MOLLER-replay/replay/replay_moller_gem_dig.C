@@ -113,7 +113,8 @@ void replay_moller_gem_dig(
                   << std::endl;
         return;
     }
-    
+
+    // Route replayed data through MOLLERSimDecoder instead of the DAQ decoder.
     THaInterface::SetDecoder(MOLLERSimDecoder::Class());
 
     gSystem->Setenv("DB_DIR", dbRoot.Data());
