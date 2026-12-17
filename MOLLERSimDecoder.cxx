@@ -516,9 +516,8 @@ Int_t MOLLERSimDecoder::AddDetector(std::string detname, TDatime date)
 Int_t MOLLERSimDecoder::ReadDetectorDB(std::string detname, TDatime date)
 {
   const char* dbDir = std::getenv("DB_DIR");
-  const char* sbsDir = std::getenv("SBS");
-  if ((!dbDir || !*dbDir) && (!sbsDir || !*sbsDir)) {
-    Error("ReadDetectorDB", "Neither DB_DIR nor SBS is set");
+  if ((!dbDir || !*dbDir)) {
+    Error("ReadDetectorDB", "DB_DIR not set");
     return THaAnalysisObject::kFileError;
   }
   
